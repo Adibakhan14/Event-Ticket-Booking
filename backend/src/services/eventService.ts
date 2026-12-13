@@ -1,0 +1,83 @@
+import { Db } from '../db';
+import { ConflictError, NotFoundError } from '../errors';
+import { EventInput, validateEventInput } from './eventValidator';
+
+export interface EventDto extends EventInput {
+  id: number;
+}
+
+interface EventRow {
+  id: number;
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  date_time: string;
+  price: number;
+  seats_available: number;
+}
+
+const toEvent = (r: EventRow): EventDto => ({
+  id: r.id,
+  code: r.code,
+  name: r.name,
+  venue: r.venue,
+  category: r.category,
+  dateTime: r.date_time,
+  price: r.price,
+  seatsAvailable: r.seats_available,
+});
+
+export class EventService {
+  constructor(private readonly db: Db) {}
+
+  create(input: Record<string, unknown>): EventDto {
+    const data = validateEventInput(input);
+    this.assertCodeAvailable(data.code);
+    const result = this.db
+      .prepare(
+        `INSERT INTO events (code, name, venue, category, date_time, price, seats_available)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(data.code, data.name, data.venue, data.category, data.dateTime, data.price, data.seatsAvailable);
+    return this.get(Number(result.lastInsertRowid));
+  }
+
+  get(id: number): EventDto {
+    const row = this.db.prepare('SELECT * FROM events WHERE id = ?').get(id) as EventRow | undefined;
+    if (!row) throw new NotFoundError('Event not found');
+    return toEvent(row);
+  }
+
+  /** Events that have not started yet, soonest first. */
+  listUpcoming(now: Date = new Date()): EventDto[] {
+    const rows = this.db
+      .prepare('SELECT * FROM events WHERE date_time > ? ORDER BY date_time ASC')
+      .all(now.toISOString()) as EventRow[];
+    return rows.map(toEvent);
+  }
+
+  /** Partial update: unspecified fields keep their current value. */
+  update(id: number, input: Record<string, unknown>): EventDto {
+    const data = validateEventInput({ ...this.get(id), ...input });
+    this.assertCodeAvailable(data.code, id);
+    this.db
+      .prepare(
+        `UPDATE events SET code = ?, name = ?, venue = ?, category = ?, date_time = ?,
+         price = ?, seats_available = ? WHERE id = ?`,
+      )
+      .run(data.code, data.name, data.venue, data.category, data.dateTime, data.price, data.seatsAvailable, id);
+    return this.get(id);
+  }
+
+  remove(id: number): void {
+    if (this.db.prepare('DELETE FROM events WHERE id = ?').run(id).changes === 0) {
+      throw new NotFoundError('Event not found');
+    }
+  }
+
+  private assertCodeAvailable(code: string, ignoreId?: number): void {
+    const clash = this.db.prepare('SELECT id FROM events WHERE code = ?').get(code) as { id: number } | undefined;
+    if (clash && clash.id !== ignoreId) throw new ConflictError('Event code already exists');
+  }
+}
