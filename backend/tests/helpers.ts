@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
-import { createDb } from '../src/db';
+import { createDb, Db } from '../src/db';
 import { seedAdmin } from '../src/seedAdmin';
 
 export const ADMIN = { name: 'Admin', email: 'admin@example.com', password: 'admin12345' };
@@ -30,3 +30,22 @@ export const eventPayload = (over: Record<string, unknown> = {}) => ({
   seatsAvailable: 100,
   ...over,
 });
+
+type App = ReturnType<typeof createApp>;
+
+export async function createEvent(app: App, adminToken: string, over: Record<string, unknown> = {}) {
+  const res = await request(app).post('/api/events').set(bearer(adminToken)).send(eventPayload(over));
+  return res.body.event as { id: number; code: string };
+}
+
+/** Inserts an already-started event directly, since the API only accepts it via admin and we need control. */
+export function insertPastEvent(db: Db, code = 'PAST', name = 'Old Show', seats = 10): number {
+  return Number(
+    db
+      .prepare(
+        `INSERT INTO events (code, name, venue, category, date_time, price, seats_available)
+         VALUES (?, ?, 'Hall', 'theatre', ?, 100, ?)`,
+      )
+      .run(code, name, daysFromNow(-1), seats).lastInsertRowid,
+  );
+}
