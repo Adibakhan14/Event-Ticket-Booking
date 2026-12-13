@@ -3,6 +3,7 @@ import { Db } from '../db';
 import { handleError } from '../errors';
 import { authenticate, requireAdmin } from '../middleware/auth';
 import { EventService } from '../services/eventService';
+import { parseSearchFilters } from '../services/searchFilters';
 
 export function eventsRouter(db: Db): Router {
   const router = Router();
@@ -19,6 +20,14 @@ export function eventsRouter(db: Db): Router {
 
   router.get('/', (_req, res) => {
     res.json({ events: service.listUpcoming() });
+  });
+
+  router.get('/search', (req, res) => {
+    try {
+      res.json({ events: service.search(parseSearchFilters(req.query as Record<string, unknown>)) });
+    } catch (err) {
+      handleError(err, res);
+    }
   });
 
   router.put('/:id', requireAdmin, (req, res) => {

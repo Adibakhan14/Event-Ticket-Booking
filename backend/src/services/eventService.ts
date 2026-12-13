@@ -1,6 +1,8 @@
 import { Db } from '../db';
 import { ConflictError, NotFoundError } from '../errors';
 import { EventInput, validateEventInput } from './eventValidator';
+import { SearchFilters } from './searchFilters';
+
 
 export interface EventDto extends EventInput {
   id: number;
@@ -54,6 +56,31 @@ export class EventService {
     const rows = this.db
       .prepare('SELECT * FROM events WHERE date_time > ? ORDER BY date_time ASC')
       .all(now.toISOString()) as EventRow[];
+    return rows.map(toEvent);
+  }
+
+  /** Upcoming events matching every supplied filter, soonest first. Values are always bound parameters. */
+  search(filters: SearchFilters, now: Date = new Date()): EventDto[] {
+    const where = ['date_time > ?'];
+    const params: (string | number)[] = [now.toISOString()];
+
+    // `column` only ever comes from constants below, never from user input.
+    const contains = (column: string, value?: string) => {
+      if (!value) return;
+      where.push(`${column} LIKE ? ESCAPE '\\'`);
+      params.push(`%${value.replace(/[\\%_]/g, '\\$&')}%`);
+    };
+    contains('name', filters.name);
+    contains('venue', filters.venue);
+    if (filters.category) { where.push('category = ?'); params.push(filters.category); }
+    if (filters.from) { where.push('date_time >= ?'); params.push(filters.from); }
+    if (filters.to) { where.push('date_time <= ?'); params.push(filters.to); }
+    if (filters.minPrice !== undefined) { where.push('price >= ?'); params.push(filters.minPrice); }
+    if (filters.maxPrice !== undefined) { where.push('price <= ?'); params.push(filters.maxPrice); }
+
+    const rows = this.db
+      .prepare(`SELECT * FROM events WHERE ${where.join(' AND ')} ORDER BY date_time ASC`)
+      .all(...params) as EventRow[];
     return rows.map(toEvent);
   }
 
