@@ -49,3 +49,18 @@ export function insertPastEvent(db: Db, code = 'PAST', name = 'Old Show', seats 
       .run(code, name, daysFromNow(-1), seats).lastInsertRowid,
   );
 }
+
+export async function newUserToken(app: App, email = 'other@example.com'): Promise<string> {
+  await request(app).post('/api/auth/register').send({ name: 'Other', email, password: 'secret123' });
+  return (await request(app).post('/api/auth/login').send({ email, password: 'secret123' })).body.token as string;
+}
+
+export const book = (app: App, token: string, eventId: number, tickets: unknown) =>
+  request(app).post(`/api/events/${eventId}/book`).set(bearer(token)).send({ tickets });
+
+export const seatsOf = (db: Db, eventId: number): number =>
+  (db.prepare('SELECT seats_available AS s FROM events WHERE id = ?').get(eventId) as { s: number }).s;
+
+/** Moves an event into the past, simulating "the event has started". */
+export const makePast = (db: Db, eventId: number) =>
+  db.prepare('UPDATE events SET date_time = ? WHERE id = ?').run(daysFromNow(-1), eventId);
