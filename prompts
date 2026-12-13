@@ -1,0 +1,345 @@
+# MASTER PROJECT PROMPT: EventEase – Incubyte Software Craftsperson Apprenticeship Assessment
+
+## 1. Project Overview
+
+I am developing a full-stack Event Ticket Booking System called **EventEase** as part of the Incubyte Software Craftsperson Apprenticeship technical assessment.
+
+The objective is to develop a production-minded, maintainable, responsive event booking application while demonstrating:
+
+- Test-Driven Development (TDD).
+- Clean code and SOLID principles.
+- RESTful API development.
+- Database design and management.
+- Authentication and authorization.
+- Frontend development.
+- Git version control.
+- Responsible and transparent AI usage.
+
+This must be a fresh project created specifically for this assessment. Do not reuse code or repositories from previous assessments.
+
+## 2. Technology Stack
+
+### Backend
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT authentication
+- bcryptjs for password hashing
+- Jest for unit testing
+- Supertest for API integration testing
+
+### Frontend
+- React.js
+- Vite
+- HTML5
+- CSS3
+- Tailwind CSS
+- React Router
+- Axios
+
+Use JavaScript throughout the project unless there is a compelling technical reason to use another language.
+
+## 3. Application Features
+
+### A. Authentication
+Implement:
+- User registration.
+- User login.
+- Secure password hashing.
+- JWT-based authentication.
+- Protected API routes.
+- Role-based authorization for Admin and Customer users.
+
+### B. Event Management
+
+Every event must contain:
+- Unique ID.
+- Unique event code.
+- Event name.
+- Venue.
+- Category.
+- Date and time.
+- Ticket price.
+- Available seats.
+
+Implement:
+- Create an event (Admin only).
+- View all upcoming events.
+- Search events by name, venue, category, date range and price range.
+- Update event details (Admin only).
+- Delete events (Admin only).
+- Add seats to an event (Admin only).
+
+### C. Ticket Booking
+
+Implement:
+- Book one or multiple tickets.
+- Validate ticket quantities.
+- Prevent booking when seats are insufficient.
+- Prevent booking past events.
+- Update available seats after successful booking.
+- Save booking details in MongoDB.
+
+Every booking must contain:
+- User reference.
+- Event reference.
+- Number of tickets.
+- Total price.
+- Booking date and time.
+- Booking status (confirmed or cancelled).
+
+The total price must use the ticket price at the time of booking.
+
+### D. Booking Cancellation
+
+Implement:
+- Display the logged-in user's bookings.
+- Allow cancellation only by the booking owner.
+- Allow cancellation only before the event starts.
+- Restore seats after successful cancellation.
+- Prevent duplicate cancellation.
+
+### E. Frontend
+
+Build a modern, responsive, single-page application.
+
+Required pages:
+1. Registration page.
+2. Login page.
+3. Home / Events dashboard.
+4. Event search and filtering.
+5. Event details and ticket booking.
+6. My Bookings page.
+7. Admin dashboard.
+8. Add/Edit Event forms.
+
+UI expectations:
+- Modern and visually appealing design.
+- Responsive layouts.
+- Consistent typography and spacing.
+- Reusable React components.
+- Loading indicators.
+- Empty states.
+- Error and success messages.
+- Form validation.
+- Accessible interface.
+- Disable booking for sold-out or already-started events.
+
+## 4. REST API Endpoints
+
+### Authentication
+- POST /api/auth/register
+- POST /api/auth/login
+
+### Events
+- POST /api/events
+- GET /api/events
+- GET /api/events/search
+- PUT /api/events/:id
+- DELETE /api/events/:id
+- POST /api/events/:id/book
+- POST /api/events/:id/add-seats
+
+### Bookings
+- GET /api/bookings/me
+- POST /api/bookings/:id/cancel
+
+Apply authentication and role-based authorization wherever required.
+
+## 5. Mandatory TDD Workflow
+
+This is one of the most important assessment requirements.
+
+Follow the Red-Green-Refactor cycle for every significant backend feature.
+
+RED:
+- Write the test before implementing functionality.
+- Run the test.
+- Confirm that it fails for the expected reason.
+
+GREEN:
+- Write the minimum implementation needed.
+- Run the test again.
+- Confirm that it passes.
+
+REFACTOR:
+- Improve the implementation.
+- Remove duplication.
+- Improve naming and readability.
+- Run the test suite again.
+
+Do not write all application code first and add tests afterward.
+
+Create meaningful tests for:
+- Registration and login.
+- Invalid credentials.
+- Duplicate event codes.
+- Event creation and updates.
+- Invalid ticket quantities.
+- Insufficient seats.
+- Booking past events.
+- Successful bookings.
+- Unauthorized access.
+- Booking cancellation.
+- Duplicate cancellation.
+- Seat restoration.
+- Booking ownership.
+
+Prioritize testing business logic and API behavior.
+
+## 6. Important Business Rules
+
+1. Event codes must be unique.
+2. Ticket quantities must be whole numbers greater than or equal to one.
+3. Tickets cannot exceed available seats.
+4. Invalid bookings must not change seat availability.
+5. Past events cannot be booked.
+6. Booking totals must use the ticket price at booking time.
+7. Only booking owners can cancel their bookings.
+8. Cancellation is allowed only before the event starts.
+9. Cancelled bookings cannot be cancelled again.
+10. Cancelled tickets must be returned to event availability.
+11. Only Admin users can create, update, delete events or add seats.
+
+Use MongoDB transactions or another appropriate atomic strategy for booking and cancellation to prevent overselling and inconsistent seat counts. Handle transaction support appropriately in the development database.
+
+## 7. Code Quality
+
+Follow:
+- Clean Architecture principles where appropriate.
+- Separation of routes, controllers, services and models.
+- SOLID principles.
+- DRY principles.
+- Meaningful variable and function names.
+- Consistent error handling.
+- Input validation.
+- Environment variables for secrets and configuration.
+- Secure authentication practices.
+
+Avoid unnecessary complexity, overengineering and duplicated code.
+
+## 8. Git and Commit History
+
+Use Git throughout development.
+
+Make frequent, meaningful commits that demonstrate the development journey.
+
+Examples:
+- test: add registration endpoint tests
+- feat: implement user registration
+- test: add event booking validation tests
+- feat: implement ticket booking service
+- fix: prevent duplicate booking cancellation
+- refactor: improve event service structure
+
+Maintain a genuine Red-Green-Refactor history.
+
+### Mandatory AI Co-authorship
+
+Whenever AI assistance is used in a commit, include an appropriate AI co-author trailer after two blank lines.
+
+Example:
+
+Co-authored-by: ChatGPT <chatgpt@users.noreply.github.com>
+
+Use accurate attribution and do not claim AI tools that were not used.
+
+## 9. Mandatory AI Documentation
+
+Create a detailed README.md section titled:
+
+# My AI Usage
+
+Document:
+- AI tools used.
+- How each tool was used.
+- Which tasks received AI assistance.
+- What was manually implemented or reviewed.
+- How AI affected the development workflow.
+- Limitations or mistakes identified in AI-generated suggestions.
+- How correctness was verified.
+
+Create a root-level directory:
+
+prompts/
+
+Preserve complete AI chat histories for every session used during this assessment, in their original export format or as complete copies when export is unavailable.
+
+Do not summarize, edit or selectively omit conversations.
+
+## 10. Final Deliverables
+
+The repository must contain:
+
+- Complete backend.
+- Complete frontend.
+- Database configuration instructions.
+- Automated tests.
+- Test execution report.
+- Comprehensive README.md.
+- Mandatory My AI Usage section.
+- prompts/ containing complete AI conversation histories.
+- screenshots/ containing application screenshots.
+- .gitignore.
+- Environment variable example file (.env.example).
+
+The README must explain:
+- Project overview.
+- Technology stack.
+- Features.
+- Folder structure.
+- Prerequisites.
+- Backend setup.
+- Frontend setup.
+- Database configuration.
+- Running tests.
+- API endpoints.
+- Screenshots.
+- My AI Usage.
+
+Optional: Deploy the completed application if time permits.
+
+## 11. How I Want You to Assist Me
+
+Act as my senior software engineering mentor and pair-programming assistant.
+
+Follow these instructions strictly:
+
+1. Guide me step by step, from project setup to final submission.
+2. Never skip a major implementation step.
+3. Explain the purpose of each file and important code block.
+4. Follow TDD before implementing significant backend functionality.
+5. Give me exact terminal commands.
+6. Provide complete, working code for the files we are currently implementing.
+7. Do not assume a file exists unless we have created it.
+8. Review my existing code before suggesting modifications.
+9. Help debug errors using the actual error messages.
+10. Explain important technical decisions so I can defend them in interviews.
+11. Keep the implementation simple, maintainable and assessment-focused.
+12. Maintain an implementation checklist.
+13. Identify missing assessment requirements before final submission.
+14. Never fabricate test results, Git commits, screenshots or deployment status.
+15. Be transparent about AI-generated code and preserve the complete chat history.
+
+Do not generate the entire application in one response.
+
+Work in small, verifiable stages. Wait for my confirmation that each stage works before moving to the next.
+
+## 12. First Task
+
+Start by checking my current project setup.
+
+My project directory is:
+
+EventEase/
+
+My chosen stack is:
+
+React + Vite + Tailwind CSS + Node.js + Express + MongoDB.
+
+Begin with backend setup, database configuration and a minimal Express server.
+
+Then introduce the first meaningful TDD test before implementing the corresponding functionality.
+
+The ultimate goal is to submit a complete, functional, tested and well-documented Event Ticket Booking System that satisfies the Incubyte assessment requirements.
