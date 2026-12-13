@@ -24,6 +24,16 @@ export function createDb(path: string): Db {
       price REAL NOT NULL CHECK (price >= 0),
       seats_available INTEGER NOT NULL CHECK (seats_available >= 0)
     );
+
+    CREATE TABLE IF NOT EXISTS bookings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id),
+        event_id INTEGER NOT NULL REFERENCES events(id),
+        tickets INTEGER NOT NULL CHECK (tickets >= 1),
+        total_price REAL NOT NULL,
+        booked_at TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed','cancelled'))
+    );
   `);
   return db;
 }

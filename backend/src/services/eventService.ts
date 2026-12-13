@@ -1,5 +1,5 @@
 import { Db } from '../db';
-import { ConflictError, NotFoundError } from '../errors';
+import { ConflictError, NotFoundError, ValidationError } from '../errors';
 import { EventInput, validateEventInput } from './eventValidator';
 import { SearchFilters } from './searchFilters';
 
@@ -97,7 +97,21 @@ export class EventService {
     return this.get(id);
   }
 
+  addSeats(id: number, seats: unknown): EventDto {
+    if (!Number.isInteger(seats) || (seats as number) < 1) {
+      throw new ValidationError('seats must be a whole number of at least 1');
+    }
+    const result = this.db
+      .prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?')
+      .run(seats as number, id);
+    if (result.changes === 0) throw new NotFoundError('Event not found');
+    return this.get(id);
+  }
+
   remove(id: number): void {
+    if (this.db.prepare('SELECT 1 FROM bookings WHERE event_id = ? LIMIT 1').get(id)) {
+      throw new ConflictError('Cannot delete an event that has bookings');
+    }
     if (this.db.prepare('DELETE FROM events WHERE id = ?').run(id).changes === 0) {
       throw new NotFoundError('Event not found');
     }

@@ -1,51 +1,47 @@
 import { Router } from 'express';
 import { Db } from '../db';
-import { handleError } from '../errors';
-import { authenticate, requireAdmin } from '../middleware/auth';
+import { AuthContext, authenticate, requireAdmin } from '../middleware/auth';
+import { BookingService } from '../services/bookingService';
 import { EventService } from '../services/eventService';
 import { parseSearchFilters } from '../services/searchFilters';
+import { handle, parseId } from './http';
 
 export function eventsRouter(db: Db): Router {
   const router = Router();
-  const service = new EventService(db);
+  const events = new EventService(db);
+  const bookings = new BookingService(db);
   router.use(authenticate);
 
-  router.post('/', requireAdmin, (req, res) => {
-    try {
-      res.status(201).json({ event: service.create(req.body ?? {}) });
-    } catch (err) {
-      handleError(err, res);
-    }
-  });
+  router.get('/', handle((_req, res) => {
+    res.json({ events: events.listUpcoming() });
+  }));
 
-  router.get('/', (_req, res) => {
-    res.json({ events: service.listUpcoming() });
-  });
+  // Must stay above any "/:id" GET route so "search" is not read as an id.
+  router.get('/search', handle((req, res) => {
+    res.json({ events: events.search(parseSearchFilters(req.query as Record<string, unknown>)) });
+  }));
 
-  router.get('/search', (req, res) => {
-    try {
-      res.json({ events: service.search(parseSearchFilters(req.query as Record<string, unknown>)) });
-    } catch (err) {
-      handleError(err, res);
-    }
-  });
+  router.post('/', requireAdmin, handle((req, res) => {
+    res.status(201).json({ event: events.create(req.body ?? {}) });
+  }));
 
-  router.put('/:id', requireAdmin, (req, res) => {
-    try {
-      res.json({ event: service.update(Number(req.params.id), req.body ?? {}) });
-    } catch (err) {
-      handleError(err, res);
-    }
-  });
+  router.put('/:id', requireAdmin, handle((req, res) => {
+    res.json({ event: events.update(parseId(String(req.params.id)), req.body ?? {}) });
+  }));
 
-  router.delete('/:id', requireAdmin, (req, res) => {
-    try {
-      service.remove(Number(req.params.id));
-      res.status(204).end();
-    } catch (err) {
-      handleError(err, res);
-    }
-  });
+  router.delete('/:id', requireAdmin, handle((req, res) => {
+    events.remove(parseId(String(req.params.id)));
+    res.status(204).end();
+  }));
+
+  router.post('/:id/book', handle((req, res) => {
+    const { id: userId } = res.locals.auth as AuthContext;
+    res.status(201).json({ booking: bookings.book(userId, parseId(String(req.params.id)), req.body?.tickets) });
+  }));
+
+  router.post('/:id/add-seats', requireAdmin, handle((req, res) => {
+    res.json({ event: events.addSeats(parseId(String(req.params.id)), req.body?.seats) });
+  }));
 
   return router;
 }
